@@ -107,7 +107,9 @@ export function RecurringPage({ currentPage, onNavigate }: RecurringPageProps) {
               </div>
             ) : (
               <div className="divide-y">
-                {items.map((item) => (
+                {[...items]
+                  .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
+                  .map((item) => (
                   <div key={item.id} className="flex items-center gap-3 py-3">
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{item.name}</p>

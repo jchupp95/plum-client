@@ -28,7 +28,7 @@ export function RecipesPage({ currentPage, onNavigate }: RecipesPageProps) {
       setLoading(true)
       setError(null)
       const data = await RecipeService.getRecipes()
-      setRecipes(data)
+      setRecipes([...data].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })))
     } catch (err) {
       setError('Failed to load recipes')
       console.error('Error fetching recipes:', err)
