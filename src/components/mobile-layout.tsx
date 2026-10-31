@@ -20,6 +20,7 @@ interface MobileLayoutProps {
   currentPage: AppPage
   onNavigate?: (page: AppPage) => void
   showBottomNav?: boolean
+  headerAction?: React.ReactNode
 }
 
 const menuNavItems: Array<{ id: AppPage; label: string; icon: React.ComponentType<{ className?: string }> }> = [
@@ -39,7 +40,14 @@ const bottomNavItems: Array<{ id: AppPage; label: string; icon: React.ComponentT
   { id: 'recipes', label: 'Recipes', icon: ChefHat },
 ]
 
-export function MobileLayout({ children, title, currentPage, onNavigate, showBottomNav = false }: MobileLayoutProps) {
+export function MobileLayout({
+  children,
+  title,
+  currentPage,
+  onNavigate,
+  showBottomNav = false,
+  headerAction,
+}: MobileLayoutProps) {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false)
 
   const handleNavigate = (page: AppPage) => {
@@ -83,7 +91,7 @@ export function MobileLayout({ children, title, currentPage, onNavigate, showBot
             </SheetContent>
           </Sheet>
           <h1 className="flex-1 text-center text-lg font-semibold">{title}</h1>
-          <div className="w-10" />
+          <div className="flex w-10 justify-end">{headerAction}</div>
         </div>
       </header>
 

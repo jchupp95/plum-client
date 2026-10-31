@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
-import { Utensils, Plus, BookOpen } from 'lucide-react'
+import { Utensils, Plus, BookOpen, Search, X } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
 import { MobileLayout, type AppPage } from '@/components/mobile-layout'
 import type { Recipe } from '@/types/recipe'
 import { getRecipeImageUrl, RecipeService, type Menu } from '@/services/service'
@@ -17,6 +18,8 @@ export function RecipesPage({ currentPage, onNavigate }: RecipesPageProps) {
   const [currentMenu, setCurrentMenu] = useState<Menu | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
     fetchRecipes()
@@ -116,17 +119,64 @@ export function RecipesPage({ currentPage, onNavigate }: RecipesPageProps) {
     onNavigate('recipe-create')
   }
 
+  const handleToggleSearch = () => {
+    setIsSearchOpen((open) => !open)
+    setSearchQuery('')
+  }
+
+  const filteredRecipes = searchQuery.trim().length > 0
+    ? recipes.filter((recipe) => recipe.name.toLowerCase().includes(searchQuery.trim().toLowerCase()))
+    : recipes
+
+  const searchButton = (
+    <Button variant="ghost" size="icon" onClick={handleToggleSearch}>
+      {isSearchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
+      <span className="sr-only">{isSearchOpen ? 'Close search' : 'Search recipes'}</span>
+    </Button>
+  )
+
   return (
-    <MobileLayout title="Recipes" currentPage={currentPage} onNavigate={onNavigate} showBottomNav={true}>
+    <MobileLayout
+      title="Recipes"
+      currentPage={currentPage}
+      onNavigate={onNavigate}
+      showBottomNav={true}
+      headerAction={searchButton}
+    >
       <div className="container mx-auto px-4 py-4">
+        {isSearchOpen && (
+          <div className="mb-4">
+            <InputGroup>
+              <InputGroupInput
+                type="text"
+                enterKeyHint="search"
+                placeholder="Search recipes..."
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                autoFocus
+              />
+              {searchQuery.length > 0 && (
+                <InputGroupAddon align="inline-end">
+                  <InputGroupButton size="icon-xs" className="text-foreground" onClick={() => setSearchQuery('')}>
+                    <X />
+                    <span className="sr-only">Clear search</span>
+                  </InputGroupButton>
+                </InputGroupAddon>
+              )}
+            </InputGroup>
+          </div>
+        )}
         <div className="mb-4">
           <Button onClick={handleCreateClick} className="w-full" variant="default">
             <Plus className="h-4 w-4 mr-2" />
             Create New Recipe
           </Button>
         </div>
+        {filteredRecipes.length === 0 && searchQuery.trim().length > 0 && (
+          <p className="text-center text-sm text-muted-foreground">No recipes match that search.</p>
+        )}
         <div className="grid gap-3">
-          {recipes.map((recipe) => (
+          {filteredRecipes.map((recipe) => (
             <Card
               key={recipe.id}
               className="overflow-hidden py-2 cursor-pointer hover:bg-accent transition-colors"
