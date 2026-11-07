@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type TouchEvent } from 'react'
-import { ArrowLeftRight, Search, Utensils, X } from 'lucide-react'
+import { ArrowLeftRight, Check, ListPlus, Search, Utensils, X } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -29,6 +29,8 @@ export function SchedulePage({ currentPage, onNavigate }: SchedulePageProps) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [touchStartX, setTouchStartX] = useState<number | null>(null)
+  const [addingAll, setAddingAll] = useState(false)
+  const [addedAllMenuId, setAddedAllMenuId] = useState<number | null>(null)
 
   useEffect(() => {
     void fetchData()
@@ -74,6 +76,7 @@ export function SchedulePage({ currentPage, onNavigate }: SchedulePageProps) {
             : menu
         )
       )
+      setAddedAllMenuId(null)
     } else {
       setError('Failed to remove recipe from schedule')
     }
@@ -101,9 +104,25 @@ export function SchedulePage({ currentPage, onNavigate }: SchedulePageProps) {
             : menu
         )
       )
+      setAddedAllMenuId(null)
       setSearchQuery('')
     } else {
       setError('Failed to add recipe to schedule')
+    }
+  }
+
+  const handleAddAllToMenu = async () => {
+    if (!currentMenu || currentRecipeIds.length === 0) {
+      return
+    }
+
+    setAddingAll(true)
+    const success = await RecipeService.addAllToCurrentMenu(currentRecipeIds)
+    setAddingAll(false)
+    if (success) {
+      setAddedAllMenuId(currentMenu.id)
+    } else {
+      setError('Failed to add recipes to menu')
     }
   }
 
@@ -173,8 +192,19 @@ export function SchedulePage({ currentPage, onNavigate }: SchedulePageProps) {
         onTouchEnd={handleTouchEnd}
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-2xl font-semibold tracking-tight">{currentMenu?.name ?? 'No menu available'}</h2>
-          <div className="flex items-center gap-1 text-xs uppercase tracking-[0.2em] text-muted-foreground">
+          <div className="flex min-w-0 items-center gap-2">
+            <h2 className="truncate text-2xl font-semibold tracking-tight">{currentMenu?.name ?? 'No menu available'}</h2>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void handleAddAllToMenu()}
+              disabled={!currentMenu?.recipes.length || addingAll || addedAllMenuId === currentMenu?.id}
+            >
+              {addedAllMenuId === currentMenu?.id ? <Check /> : <ListPlus />}
+              {addedAllMenuId === currentMenu?.id ? 'Added' : 'Add to Menu'}
+            </Button>
+          </div>
+          <div className="flex shrink-0 items-center gap-1 text-xs uppercase tracking-[0.2em] text-muted-foreground">
             <ArrowLeftRight className="h-4 w-4" />
             Swipe
           </div>

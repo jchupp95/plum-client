@@ -313,6 +313,18 @@ export class RecipeService {
     }
   }
 
+  static async addAllToCurrentMenu(recipeIds: number[]): Promise<boolean> {
+    try {
+      const currentMenu = await RecipeService.getCurrentMenu()
+      const mergedIds = new Set(currentMenu.recipes.map((recipe) => recipe.id))
+      recipeIds.forEach((id) => mergedIds.add(id))
+      return await RecipeService.updateMenuRecipes(currentMenu.id, Array.from(mergedIds))
+    } catch (error) {
+      console.error('Failed to add recipes to current menu:', error)
+      return false
+    }
+  }
+
   static async removeFromMenu(menuId: number, recipeId: number, currentRecipeIds: number[]): Promise<boolean> {
     try {
       const recipeIds = currentRecipeIds.filter((id) => id !== recipeId)
