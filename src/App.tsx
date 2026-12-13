@@ -13,8 +13,12 @@ import { IngredientsPage } from '@/pages/ingredients'
 export function App() {
   const [currentPage, setCurrentPage] = useState<AppPage>('menu')
   const [selectedRecipeId, setSelectedRecipeId] = useState<number | null>(null)
+  const [backPage, setBackPage] = useState<AppPage>('recipes')
 
   const handleNavigate = (page: AppPage, recipeId?: number) => {
+    if (page === 'recipe-details' || page === 'recipe-create') {
+      setBackPage(currentPage === 'menu' ? 'menu' : 'recipes')
+    }
     setCurrentPage(page)
     if (recipeId !== undefined) {
       setSelectedRecipeId(recipeId)
@@ -22,7 +26,7 @@ export function App() {
   }
 
   const handleBackFromDetails = () => {
-    setCurrentPage('recipes')
+    setCurrentPage(backPage)
     setSelectedRecipeId(null)
   }
 
