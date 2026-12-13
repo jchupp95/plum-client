@@ -15,6 +15,25 @@ import { MobileLayout, type AppPage } from '@/components/mobile-layout'
 import type { Recipe } from '@/types/recipe'
 import { getRecipeImageUrl, RecipeService, type Menu } from '@/services/service'
 
+const LAST_MENU_STORAGE_KEY = 'schedule-last-menu-id'
+
+const getStoredMenuId = () => {
+  try {
+    const stored = localStorage.getItem(LAST_MENU_STORAGE_KEY)
+    return stored ? Number(stored) : null
+  } catch {
+    return null
+  }
+}
+
+const storeMenuId = (menuId: number) => {
+  try {
+    localStorage.setItem(LAST_MENU_STORAGE_KEY, String(menuId))
+  } catch {
+    // Storage unavailable (e.g. private mode); remembering the week is best-effort
+  }
+}
+
 interface SchedulePageProps {
   currentPage: AppPage
   onNavigate: (page: AppPage, recipeId?: number) => void
@@ -46,7 +65,9 @@ export function SchedulePage({ currentPage, onNavigate }: SchedulePageProps) {
       ])
       setMenus(menuData)
       setRecipes(recipeData)
-      setCurrentMenuIndex(0)
+      const storedMenuId = getStoredMenuId()
+      const storedIndex = menuData.findIndex((menu) => menu.id === storedMenuId)
+      setCurrentMenuIndex(storedIndex >= 0 ? storedIndex : 0)
     } catch (err) {
       setError('Failed to load schedule data')
       console.error('Error fetching schedule data:', err)
@@ -132,6 +153,7 @@ export function SchedulePage({ currentPage, onNavigate }: SchedulePageProps) {
     }
     const nextIndex = (index + menus.length) % menus.length
     setCurrentMenuIndex(nextIndex)
+    storeMenuId(menus[nextIndex].id)
     setSearchQuery('')
   }
 
